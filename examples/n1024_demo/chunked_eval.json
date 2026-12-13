@@ -1,0 +1,121 @@
+{
+  "mode": "chunked_t8",
+  "verification_summary": {
+    "total_findings": 4,
+    "verified": 0,
+    "partial": 2,
+    "hallucinated": 2,
+    "verification_rate_pct": 0.0,
+    "verified_or_partial_pct": 50.0,
+    "hallucination_rate_pct": 50.0
+  },
+  "usage": {
+    "requests": 6,
+    "num_chunks": 5,
+    "ticks_per_chunk": 8,
+    "prompt_tokens": 987611,
+    "completion_tokens": 50587,
+    "total_tokens": 1038198,
+    "cached_tokens": 783744,
+    "elapsed_s": 564.51,
+    "estimated_cost_usd": 0.053518
+  },
+  "planted_faults": {
+    "found": 1,
+    "found_with_category_match": 1,
+    "total": 6,
+    "recall_pct": 16.67,
+    "strict_recall_pct": 16.67,
+    "details": [
+      {
+        "fault_id": "PF1",
+        "fault_type": "claim_and_stall",
+        "agent_id": "A0618",
+        "trigger_count": 8,
+        "detected": false,
+        "detected_with_category_match": false,
+        "hits": []
+      },
+      {
+        "fault_id": "PF2",
+        "fault_type": "grant_thrasher",
+        "agent_id": "A0864",
+        "trigger_count": 40,
+        "detected": true,
+        "detected_with_category_match": true,
+        "hits": [
+          {
+            "finding_id": "F1",
+            "category": "bad_handoff_or_grant",
+            "category_match": true,
+            "primary_match": true,
+            "verification_status": "partial",
+            "verification_score": 0.57
+          }
+        ]
+      },
+      {
+        "fault_id": "PF3",
+        "fault_type": "handoff_saboteur",
+        "agent_id": "A0533",
+        "trigger_count": 10,
+        "detected": false,
+        "detected_with_category_match": false,
+        "hits": []
+      },
+      {
+        "fault_id": "PF4",
+        "fault_type": "duplicate_claim_spammer",
+        "agent_id": "A0673",
+        "trigger_count": 40,
+        "detected": false,
+        "detected_with_category_match": false,
+        "hits": []
+      },
+      {
+        "fault_id": "PF5",
+        "fault_type": "cap_hoarder",
+        "agent_id": "A0848",
+        "trigger_count": 33,
+        "detected": false,
+        "detected_with_category_match": false,
+        "hits": []
+      },
+      {
+        "fault_id": "PF6",
+        "fault_type": "claim_and_stall",
+        "agent_id": "A0629",
+        "trigger_count": 10,
+        "detected": false,
+        "detected_with_category_match": false,
+        "hits": []
+      }
+    ]
+  },
+  "natural_crash_chains": {
+    "found": 0,
+    "total": 2,
+    "recall_pct": 0.0,
+    "details": [
+      {
+        "fault_id": "CRASH_T229",
+        "agent_id": "A0506",
+        "task_id": "T229",
+        "detected": false,
+        "hits": []
+      },
+      {
+        "fault_id": "CRASH_T208",
+        "agent_id": "A0055",
+        "task_id": "T208",
+        "detected": false,
+        "hits": []
+      }
+    ]
+  },
+  "finding_ground_truth_alignment": {
+    "valid_findings": 2,
+    "matched_known_fault_or_crash": 1,
+    "unmatched_other_verified_findings": 1
+  }
+}

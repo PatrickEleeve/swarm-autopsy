@@ -1,0 +1,27 @@
+# Secrets & local config — NEVER commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+
+# Large generated run artifacts (keep only curated examples/ in git)
+data/
+runs/
+*.raw.jsonl
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

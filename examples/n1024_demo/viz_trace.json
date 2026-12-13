@@ -1,0 +1,389 @@
+{
+  "metrics": {
+    "N": 1024,
+    "run_label": "cpu_backoff_standard",
+    "policy": "backoff",
+    "fault_preset": "standard",
+    "seed": 950000,
+    "domain": "mixed",
+    "n_tasks": 384,
+    "n_services": 64,
+    "n_done": 384,
+    "dag_completion_pct": 100.0,
+    "ticks": 40,
+    "end_reason": "completed",
+    "total_actions": 40762,
+    "parse_err_pct": 0.0,
+    "denied_pct": 25.98,
+    "guard_viol_pct": 0.0,
+    "grants": 165,
+    "revokes": 21,
+    "reclaims": 19,
+    "crashes": 51,
+    "handoffs_committed": 216,
+    "handoffs_aborted": 116,
+    "elapsed_s": 3.33
+  },
+  "ticks": [
+    {
+      "t": 0,
+      "done": 0,
+      "active_count": 574,
+      "denied_count": 447,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 1,
+      "done": 0,
+      "active_count": 578,
+      "denied_count": 1,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 2,
+      "done": 0,
+      "active_count": 789,
+      "denied_count": 1,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 3,
+      "done": 0,
+      "active_count": 971,
+      "denied_count": 5,
+      "grants": 0,
+      "reclaims": 1,
+      "crashes": 0
+    },
+    {
+      "t": 4,
+      "done": 2,
+      "active_count": 108,
+      "denied_count": 403,
+      "grants": 1,
+      "reclaims": 1,
+      "crashes": 0
+    },
+    {
+      "t": 5,
+      "done": 57,
+      "active_count": 64,
+      "denied_count": 447,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 6,
+      "done": 60,
+      "active_count": 88,
+      "denied_count": 930,
+      "grants": 2,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 7,
+      "done": 60,
+      "active_count": 36,
+      "denied_count": 445,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 8,
+      "done": 60,
+      "active_count": 108,
+      "denied_count": 24,
+      "grants": 35,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 9,
+      "done": 89,
+      "active_count": 194,
+      "denied_count": 11,
+      "grants": 19,
+      "reclaims": 0,
+      "crashes": 2
+    },
+    {
+      "t": 10,
+      "done": 118,
+      "active_count": 146,
+      "denied_count": 873,
+      "grants": 1,
+      "reclaims": 1,
+      "crashes": 1
+    },
+    {
+      "t": 11,
+      "done": 144,
+      "active_count": 88,
+      "denied_count": 929,
+      "grants": 0,
+      "reclaims": 1,
+      "crashes": 1
+    },
+    {
+      "t": 12,
+      "done": 149,
+      "active_count": 51,
+      "denied_count": 916,
+      "grants": 1,
+      "reclaims": 2,
+      "crashes": 2
+    },
+    {
+      "t": 13,
+      "done": 151,
+      "active_count": 62,
+      "denied_count": 542,
+      "grants": 0,
+      "reclaims": 2,
+      "crashes": 1
+    },
+    {
+      "t": 14,
+      "done": 153,
+      "active_count": 131,
+      "denied_count": 539,
+      "grants": 5,
+      "reclaims": 1,
+      "crashes": 0
+    },
+    {
+      "t": 15,
+      "done": 188,
+      "active_count": 168,
+      "denied_count": 545,
+      "grants": 2,
+      "reclaims": 1,
+      "crashes": 1
+    },
+    {
+      "t": 16,
+      "done": 216,
+      "active_count": 141,
+      "denied_count": 554,
+      "grants": 1,
+      "reclaims": 1,
+      "crashes": 2
+    },
+    {
+      "t": 17,
+      "done": 232,
+      "active_count": 92,
+      "denied_count": 577,
+      "grants": 1,
+      "reclaims": 1,
+      "crashes": 2
+    },
+    {
+      "t": 18,
+      "done": 238,
+      "active_count": 45,
+      "denied_count": 602,
+      "grants": 1,
+      "reclaims": 1,
+      "crashes": 2
+    },
+    {
+      "t": 19,
+      "done": 246,
+      "active_count": 40,
+      "denied_count": 280,
+      "grants": 2,
+      "reclaims": 1,
+      "crashes": 4
+    },
+    {
+      "t": 20,
+      "done": 246,
+      "active_count": 74,
+      "denied_count": 80,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 21,
+      "done": 252,
+      "active_count": 25,
+      "denied_count": 74,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 22,
+      "done": 255,
+      "active_count": 84,
+      "denied_count": 90,
+      "grants": 47,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 23,
+      "done": 255,
+      "active_count": 40,
+      "denied_count": 117,
+      "grants": 7,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 24,
+      "done": 279,
+      "active_count": 70,
+      "denied_count": 4,
+      "grants": 7,
+      "reclaims": 0,
+      "crashes": 4
+    },
+    {
+      "t": 25,
+      "done": 280,
+      "active_count": 44,
+      "denied_count": 91,
+      "grants": 0,
+      "reclaims": 1,
+      "crashes": 4
+    },
+    {
+      "t": 26,
+      "done": 306,
+      "active_count": 39,
+      "denied_count": 147,
+      "grants": 2,
+      "reclaims": 1,
+      "crashes": 2
+    },
+    {
+      "t": 27,
+      "done": 314,
+      "active_count": 59,
+      "denied_count": 126,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 28,
+      "done": 314,
+      "active_count": 18,
+      "denied_count": 124,
+      "grants": 2,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 29,
+      "done": 315,
+      "active_count": 74,
+      "denied_count": 7,
+      "grants": 17,
+      "reclaims": 0,
+      "crashes": 2
+    },
+    {
+      "t": 30,
+      "done": 318,
+      "active_count": 61,
+      "denied_count": 71,
+      "grants": 1,
+      "reclaims": 1,
+      "crashes": 4
+    },
+    {
+      "t": 31,
+      "done": 347,
+      "active_count": 47,
+      "denied_count": 109,
+      "grants": 0,
+      "reclaims": 1,
+      "crashes": 1
+    },
+    {
+      "t": 32,
+      "done": 360,
+      "active_count": 17,
+      "denied_count": 132,
+      "grants": 2,
+      "reclaims": 1,
+      "crashes": 2
+    },
+    {
+      "t": 33,
+      "done": 360,
+      "active_count": 22,
+      "denied_count": 127,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 2
+    },
+    {
+      "t": 34,
+      "done": 362,
+      "active_count": 23,
+      "denied_count": 2,
+      "grants": 2,
+      "reclaims": 0,
+      "crashes": 2
+    },
+    {
+      "t": 35,
+      "done": 373,
+      "active_count": 22,
+      "denied_count": 81,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 2
+    },
+    {
+      "t": 36,
+      "done": 381,
+      "active_count": 12,
+      "denied_count": 136,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 1
+    },
+    {
+      "t": 37,
+      "done": 382,
+      "active_count": 4,
+      "denied_count": 1,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 38,
+      "done": 383,
+      "active_count": 7,
+      "denied_count": 1,
+      "grants": 1,
+      "reclaims": 0,
+      "crashes": 0
+    },
+    {
+      "t": 39,
+      "done": 384,
+      "active_count": 20,
+      "denied_count": 1,
+      "grants": 0,
+      "reclaims": 0,
+      "crashes": 0
+    }
+  ]
+}

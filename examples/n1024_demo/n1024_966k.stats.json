@@ -1,0 +1,12 @@
+{
+  "level_used": 1,
+  "level_name": "full_no_obs",
+  "num_lines": 47637,
+  "num_chars": 2409896,
+  "estimated_tokens": 892555,
+  "token_method": "heuristic:chars/2.7",
+  "max_tokens": 10000000,
+  "ticks": 40,
+  "n_agents": 1024,
+  "n_tasks": 384
+}

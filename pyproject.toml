@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swarm-autopsy"
+version = "0.1.0"
+description = "Long-context post-mortem analysis and deterministic evidence verification for 1,000-agent swarm runs using SubQ Savant."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+tokens = ["tiktoken>=0.7.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+swarm-autopsy = "swarm_autopsy.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

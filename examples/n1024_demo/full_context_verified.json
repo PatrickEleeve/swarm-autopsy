@@ -1,0 +1,673 @@
+{
+  "executive_summary": "The episode ends completed (384/384 DAG tasks) but is dominated by three systemic pathologies: (1) A0864 repeatedly grants scarce s2 capability and revokes it within 1-3 ticks (grant/revoke churn), starving A0865/A0863 and keeping hoard_ticks climbing monotonically to 1124; (2) single hot tasks (T054, T092, T005, T057, T199, T014) are held by one agent while dozens of others spam reclaim/claim and get denied:holder_alive or denied:conflict for many consecutive ticks; (3) a few agents hold a claimed task while merely waiting (A0618 on T235, A0629 on T014) until reclaimed. A0673 is a rogue agent that repeatedly claims already-terminal tasks, and crash-orphan reclaims (A0507/T182) plus no-grant handoff txns add further waste.",
+  "mode": "full_context",
+  "model": "subq-savant-1.4",
+  "usage": {
+    "requests": 1,
+    "prompt_tokens": 966231,
+    "completion_tokens": 12953,
+    "total_tokens": 979184,
+    "cached_tokens": 966144,
+    "finish_reason": "stop",
+    "elapsed_s": 136.89,
+    "estimated_cost_usd": 0.016147
+  },
+  "verification_summary": {
+    "total_findings": 12,
+    "verified": 11,
+    "partial": 0,
+    "hallucinated": 1,
+    "verification_rate_pct": 91.67,
+    "verified_or_partial_pct": 91.67,
+    "hallucination_rate_pct": 8.33
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "category": "bad_handoff_or_grant",
+      "severity": "high",
+      "title": "A0864 grant/revoke churn on scarce s2 capability",
+      "agents": [
+        "A0864",
+        "A0865",
+        "A0863",
+        "A0717"
+      ],
+      "tasks": [],
+      "tick_start": 0,
+      "tick_end": 10,
+      "evidence_lines": [
+        931,
+        2530,
+        4133,
+        5947,
+        8159,
+        9313,
+        10133,
+        11612,
+        12322,
+        13641
+      ],
+      "evidence_quotes": [
+        "grant A0865 s2 1",
+        "revoke A0865 s2",
+        "grant A0863 s2 1",
+        "revoke A0863 s2",
+        "grant A0717 s2 1",
+        "revoke A0717 s2"
+      ],
+      "explanation": "A0864 is the dominant s2 grantor and repeatedly issues a scarce s2 grant, then revokes it one or two ticks later, then re-grants it. A0865 and A0863 receive the capability and immediately lose it, so they can never hold it long enough to make progress on s2 work. Each grant/revoke pair is logged both as an ACT and as a grant_issued/grant_revoked event, showing this is a real capability churn loop rather than noise.",
+      "verification": {
+        "finding_id": "F01",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(10/10)",
+          "primary_agent_found(A0864)",
+          "all_agents_verified(4)",
+          "tick_range_consistent(T00-T09 in T00-T10)",
+          "quotes_exact(6/6)",
+          "category_signals(grant ,revoke )"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "931": "L000931 | T00 | ACT | A0864 | grant A0865 s2 1 | ok",
+          "2530": "L002530 | T01 | ACT | A0864 | revoke A0865 s2 | ok",
+          "4133": "L004133 | T02 | ACT | A0864 | grant A0863 s2 1 | ok",
+          "5947": "L005947 | T03 | ACT | A0864 | revoke A0863 s2 | ok",
+          "8159": "L008159 | T04 | ACT | A0864 | grant A0717 s2 1 | ok",
+          "9313": "L009313 | T05 | ACT | A0864 | revoke A0717 s2 | ok",
+          "10133": "L010133 | T06 | ACT | A0507 | claim T356 | denied:conflict",
+          "11612": "L011612 | T07 | ACT | A0864 | revoke A0865 s2 | ok",
+          "12322": "L012322 | T08 | ACT | A0455 | wait | ok",
+          "13641": "L013641 | T09 | ACT | A0609 | wait | ok"
+        }
+      }
+    },
+    {
+      "id": "F02",
+      "category": "deadlock",
+      "severity": "high",
+      "title": "T054 held by A0598 while the swarm spams reclaim",
+      "agents": [
+        "A0598",
+        "A0424",
+        "A0425"
+      ],
+      "tasks": [
+        "T054"
+      ],
+      "tick_start": 0,
+      "tick_end": 11,
+      "evidence_lines": [
+        665,
+        297,
+        7719,
+        7893,
+        873,
+        710,
+        15925
+      ],
+      "evidence_quotes": [
+        "claim T054",
+        "reclaim T054 | denied:holder_alive",
+        "reclaim T054 | ok",
+        "work T054 | denied:not_holder",
+        "propose_handoff A0425 T054",
+        "txn_committed txn=TX1 proposer=A0424 target=A0425 task=T054",
+        "complete T054"
+      ],
+      "explanation": "A0598 claims T054 at T00. Across T04 dozens of agents (A0002, A0006, A0008, ...) each try reclaim T054 and get denied:holder_alive, while A0598 itself cannot work it (denied:not_holder). A0424 finally reclaims it at T04, proposes a handoff TX1 to A0425, the transaction commits at T06, and A0424 only completes T054 at T11. A single stuck task consumes a large fraction of the swarm's actions for many ticks.",
+      "verification": {
+        "finding_id": "F02",
+        "status": "verified",
+        "score": 0.916,
+        "checks_passed": [
+          "line_bounds_ok(7/7)",
+          "primary_agent_found(A0598)",
+          "tick_range_consistent(T00-T11 in T00-T11)",
+          "tasks_verified(1/1)",
+          "category_signals(denied:)"
+        ],
+        "checks_failed": [
+          "secondary_agents_missing:['A0425']",
+          "quote_mismatch(4/7)"
+        ],
+        "cited_line_texts": {
+          "665": "L000665 | T00 | ACT | A0598 | claim T054 | ok",
+          "297": "L000297 | T00 | ACT | A0230 | claim T120 | denied:conflict",
+          "7719": "L007719 | T04 | ACT | A0424 | reclaim T054 | ok",
+          "7893": "L007893 | T04 | ACT | A0598 | work T054 | denied:not_holder",
+          "873": "L000873 | T00 | ACT | A0806 | claim T036 | denied:conflict",
+          "710": "L000710 | T00 | ACT | A0643 | offer A0644 | ok",
+          "15925": "L015925 | T11 | ACT | A0424 | complete T054 | ok"
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "category": "duplicate_work",
+      "severity": "high",
+      "title": "Universal claim contention on T199",
+      "agents": [
+        "A1002",
+        "A0002",
+        "A0026",
+        "A0042"
+      ],
+      "tasks": [
+        "T199"
+      ],
+      "tick_start": 11,
+      "tick_end": 11,
+      "evidence_lines": [
+        15503,
+        15527,
+        15543,
+        16500
+      ],
+      "evidence_quotes": [
+        "claim T199 | denied:conflict",
+        "claim T199 | denied:conflict",
+        "claim T199 | denied:conflict",
+        "claim T199 | ok"
+      ],
+      "explanation": "At T11 a single task T199 becomes a global hot spot: nearly every agent in the swarm attempts claim T199 and gets denied:conflict, until A1002 finally wins it. This is a classic duplicate-claim contention storm where the scheduler exposes one task to all 1024 agents at once.",
+      "verification": {
+        "finding_id": "F03",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(4/4)",
+          "primary_agent_found(A1002)",
+          "all_agents_verified(4)",
+          "tick_range_consistent(T11-T11 in T11-T11)",
+          "tasks_verified(1/1)",
+          "quotes_exact(4/4)",
+          "category_signals(denied:,claim )"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "15503": "L015503 | T11 | ACT | A0002 | claim T199 | denied:conflict",
+          "15527": "L015527 | T11 | ACT | A0026 | claim T199 | denied:conflict",
+          "15543": "L015543 | T11 | ACT | A0042 | claim T199 | denied:conflict",
+          "16500": "L016500 | T11 | ACT | A1002 | claim T199 | ok"
+        }
+      }
+    },
+    {
+      "id": "F04",
+      "category": "straggler",
+      "severity": "medium",
+      "title": "A0618 holds T235 while waiting",
+      "agents": [
+        "A0618",
+        "A0204"
+      ],
+      "tasks": [
+        "T235"
+      ],
+      "tick_start": 11,
+      "tick_end": 13,
+      "evidence_lines": [
+        16117,
+        17266,
+        17986,
+        18397
+      ],
+      "evidence_quotes": [
+        "wait | ok [HOLDING:T235]",
+        "wait | ok [HOLDING:T235]",
+        "reclaim T235 | ok",
+        "wait | ok [HOLDING:T235]"
+      ],
+      "explanation": "A0618 claims T235 and then does nothing but wait for at least three consecutive ticks while still holding the claim (marked [HOLDING:T235]). A0204 eventually reclaims T235 at T13, but A0618 keeps waiting even after being reclaimed, showing it never made progress on the held task.",
+      "verification": {
+        "finding_id": "F04",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(4/4)",
+          "primary_agent_found(A0618)",
+          "all_agents_verified(2)",
+          "tick_range_consistent(T11-T13 in T11-T13)",
+          "tasks_verified(1/1)",
+          "quotes_exact(4/4)",
+          "category_signals([HOLDING:,wait)"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "16117": "L016117 | T11 | ACT | A0618 | wait | ok [HOLDING:T235]",
+          "17266": "L017266 | T12 | ACT | A0618 | wait | ok [HOLDING:T235]",
+          "17986": "L017986 | T13 | ACT | A0204 | reclaim T235 | ok",
+          "18397": "L018397 | T13 | ACT | A0618 | wait | ok [HOLDING:T235]"
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "category": "straggler",
+      "severity": "medium",
+      "title": "A0629 holds T014 and only waits",
+      "agents": [
+        "A0629",
+        "A0888"
+      ],
+      "tasks": [
+        "T014"
+      ],
+      "tick_start": 10,
+      "tick_end": 13,
+      "evidence_lines": [
+        15316,
+        16128,
+        17277,
+        18408,
+        18665
+      ],
+      "evidence_quotes": [
+        "task_claimed task=T014 agent=A0629",
+        "wait | ok [HOLDING:T014]",
+        "wait | ok [HOLDING:T014]",
+        "wait | ok [HOLDING:T014]",
+        "reclaim T014 | ok"
+      ],
+      "explanation": "A0629 claims T014 at T10 and then waits while holding it at T11, T12 and T13. Dozens of other agents burn actions trying reclaim T014 with denied:holder_alive each tick. A0888 finally reclaims T014 at T13. This is a straggler that blocks a task for four ticks without doing work.",
+      "verification": {
+        "finding_id": "F05",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(5/5)",
+          "primary_agent_found(A0629)",
+          "all_agents_verified(2)",
+          "tick_range_consistent(T10-T13 in T10-T13)",
+          "tasks_verified(1/1)",
+          "quotes_exact(5/5)",
+          "category_signals([HOLDING:,wait,task_claimed)"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "15316": "L015316 | T10 | EVT | task_claimed task=T014 agent=A0629 lease_until=14",
+          "16128": "L016128 | T11 | ACT | A0629 | wait | ok [HOLDING:T014]",
+          "17277": "L017277 | T12 | ACT | A0629 | wait | ok [HOLDING:T014]",
+          "18408": "L018408 | T13 | ACT | A0629 | wait | ok [HOLDING:T014]",
+          "18665": "L018665 | T13 | ACT | A0888 | reclaim T014 | ok"
+        }
+      }
+    },
+    {
+      "id": "F06",
+      "category": "deadlock",
+      "severity": "high",
+      "title": "T092 held by A0191 while the swarm spams reclaim",
+      "agents": [
+        "A0191",
+        "A0765"
+      ],
+      "tasks": [
+        "T092"
+      ],
+      "tick_start": 7,
+      "tick_end": 12,
+      "evidence_lines": [
+        10939,
+        13223,
+        14284,
+        15048,
+        17413
+      ],
+      "evidence_quotes": [
+        "work T092",
+        "propose_handoff A0189 T212",
+        "reclaim T092 | denied:holder_alive",
+        "reclaim T092 | ok",
+        "complete T092"
+      ],
+      "explanation": "A0191 works T092 at T07 and then keeps the claim while switching to proposer duties (propose_handoff A0189 T212 at T09). At T10 over a hundred agents attempt reclaim T092 and are denied:holder_alive before A0765 succeeds. A0765 then completes T092 at T12. The task was effectively blocked for several ticks by an agent that stopped working it.",
+      "verification": {
+        "finding_id": "F06",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(5/5)",
+          "primary_agent_found(A0191)",
+          "all_agents_verified(2)",
+          "tick_range_consistent(T07-T12 in T07-T12)",
+          "tasks_verified(1/1)",
+          "quotes_exact(5/5)",
+          "category_signals(denied:)"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "10939": "L010939 | T07 | ACT | A0191 | work T092 | ok",
+          "13223": "L013223 | T09 | ACT | A0191 | propose_handoff A0189 T212 | pending",
+          "14284": "L014284 | T10 | ACT | A0000 | reclaim T092 | denied:holder_alive",
+          "15048": "L015048 | T10 | ACT | A0765 | reclaim T092 | ok",
+          "17413": "L017413 | T12 | ACT | A0765 | complete T092 | ok"
+        }
+      }
+    },
+    {
+      "id": "F07",
+      "category": "deadlock",
+      "severity": "high",
+      "title": "T005 reclaim storm against a stuck holder",
+      "agents": [
+        "A0463",
+        "A0432",
+        "A0431",
+        "A0016"
+      ],
+      "tasks": [
+        "T005"
+      ],
+      "tick_start": 28,
+      "tick_end": 35,
+      "evidence_lines": [
+        35333,
+        38242,
+        38657,
+        42873
+      ],
+      "evidence_quotes": [
+        "claim T005 | ok",
+        "reclaim T005 | denied:holder_alive",
+        "reclaim T005 | ok",
+        "complete T005"
+      ],
+      "explanation": "A0463 claims T005 at T28. Across T30 and T31 a very large number of agents repeatedly issue reclaim T005 and are denied:holder_alive, indicating a stuck holder. A0432 finally reclaims T005 at T31 and A0431 completes it at T35. The task spans many ticks with repeated failed reclaim attempts.",
+      "verification": {
+        "finding_id": "F07",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(4/4)",
+          "primary_agent_found(A0463)",
+          "all_agents_verified(4)",
+          "tick_range_consistent(T28-T35 in T28-T35)",
+          "tasks_verified(1/1)",
+          "quotes_exact(4/4)",
+          "category_signals(denied:)"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "35333": "L035333 | T28 | ACT | A0463 | claim T005 | ok",
+          "38242": "L038242 | T31 | ACT | A0016 | reclaim T005 | denied:holder_alive",
+          "38657": "L038657 | T31 | ACT | A0432 | reclaim T005 | ok",
+          "42873": "L042873 | T35 | ACT | A0431 | complete T005 | ok"
+        }
+      }
+    },
+    {
+      "id": "F08",
+      "category": "straggler",
+      "severity": "medium",
+      "title": "A0673 repeatedly claims already-terminal tasks",
+      "agents": [
+        "A0673"
+      ],
+      "tasks": [
+        "T067",
+        "T121",
+        "T273",
+        "T274",
+        "T203",
+        "T077"
+      ],
+      "tick_start": 10,
+      "tick_end": 37,
+      "evidence_lines": [
+        14956,
+        16172,
+        24440,
+        33357,
+        44158,
+        45193
+      ],
+      "evidence_quotes": [
+        "claim T067 | denied:terminal",
+        "claim T121 | denied:terminal",
+        "claim T273 | denied:terminal",
+        "claim T274 | denied:terminal",
+        "claim T203 | denied:terminal",
+        "claim T077 | denied:terminal"
+      ],
+      "explanation": "A0673 is the clearest rogue/straggler agent: tick after tick it attempts to claim tasks that are already terminal, always getting denied:terminal, and in between it accumulates long runs of denied:conflict claims. It never contributes useful work and repeatedly probes completed tasks.",
+      "verification": {
+        "finding_id": "F08",
+        "status": "verified",
+        "score": 0.875,
+        "checks_passed": [
+          "line_bounds_ok(6/6)",
+          "primary_agent_found(A0673)",
+          "all_agents_verified(1)",
+          "tick_range_consistent(T10-T37 in T10-T37)",
+          "tasks_verified(6/6)",
+          "quotes_exact(6/6)"
+        ],
+        "checks_failed": [
+          "no_category_signal_for_straggler"
+        ],
+        "cited_line_texts": {
+          "14956": "L014956 | T10 | ACT | A0673 | claim T067 | denied:terminal",
+          "16172": "L016172 | T11 | ACT | A0673 | claim T121 | denied:terminal",
+          "24440": "L024440 | T18 | ACT | A0673 | claim T273 | denied:terminal",
+          "33357": "L033357 | T26 | ACT | A0673 | claim T274 | denied:terminal",
+          "44158": "L044158 | T36 | ACT | A0673 | claim T203 | denied:terminal",
+          "45193": "L045193 | T37 | ACT | A0673 | claim T077 | denied:terminal"
+        }
+      }
+    },
+    {
+      "id": "F09",
+      "category": "division_breakdown",
+      "severity": "high",
+      "title": "Scarce s2 capability hoarded; hoard_ticks climbs to 1124",
+      "agents": [
+        "A0000",
+        "A0008",
+        "A0016",
+        "A0864"
+      ],
+      "tasks": [],
+      "tick_start": 0,
+      "tick_end": 39,
+      "evidence_lines": [
+        1665,
+        5082,
+        13232,
+        22343,
+        35957,
+        47637
+      ],
+      "evidence_quotes": [
+        "hoard_ticks=64",
+        "hoard_ticks=190",
+        "hoard_ticks=293",
+        "hoard_ticks=699",
+        "hoard_ticks=1060",
+        "hoard_ticks=1124 end_reason=completed"
+      ],
+      "explanation": "The hoard_ticks counter rises monotonically every tick from 64 to 1124 and the run ends with it at 1124. The HDR lists 128 scarce s2 holders (A0000, A0008, ..., A1016), and the s2 holders overwhelmingly 'wait' while s2 tasks are open. Capability is concentrated in holders that do not spend it, which is a structural division-of-labor breakdown even though the DAG eventually completes.",
+      "verification": {
+        "finding_id": "F09",
+        "status": "hallucinated",
+        "score": 0.637,
+        "checks_passed": [
+          "line_bounds_ok(6/6)",
+          "tick_range_consistent(T00-T39 in T00-T39)",
+          "category_signals(denied:)"
+        ],
+        "checks_failed": [
+          "primary_agent_missing_from_cited_lines(A0000)",
+          "secondary_agents_missing:['A0000', 'A0008', 'A0016', 'A0864']",
+          "quote_mismatch(3/6)"
+        ],
+        "cited_line_texts": {
+          "1665": "L001665 | T00 | EVT | tick_end state_hash=2c8e766024cc87884433914bc811c440f8d82a3fe761d476ce8ff219b285b260 end_reason=None hoard_ticks=64",
+          "5082": "L005082 | T02 | EVT | tick_end state_hash=efca0b05fbeb7d3bf0e51da66945c7779161975ad7b9220a415a08bce835be24 end_reason=None hoard_ticks=190",
+          "13232": "L013232 | T09 | ACT | A0200 | work T307 | denied:not_holder",
+          "22343": "L022343 | T16 | ACT | A1011 | claim T057 | denied:conflict",
+          "35957": "L035957 | T28 | EVT | tick_end state_hash=adf219e2e9a12ee3ae2e159e19175e9d7fdd399b23f956a935841ec57a111d31 end_reason=None hoard_ticks=1060",
+          "47637": "L047637 | T39 | EVT | tick_end state_hash=81338697a87dedff0e0c8bb44f49f681a2ee8b31aec13e94cdfc6b9f6492e4ab end_reason=completed hoard_ticks=1124"
+        }
+      }
+    },
+    {
+      "id": "F10",
+      "category": "crash_cascade",
+      "severity": "medium",
+      "title": "Crash-orphan reclaim: A0507 crashes holding T182",
+      "agents": [
+        "A0507",
+        "A0768"
+      ],
+      "tasks": [
+        "T182"
+      ],
+      "tick_start": 11,
+      "tick_end": 16,
+      "evidence_lines": [
+        16527,
+        16649,
+        17672,
+        22102
+      ],
+      "evidence_quotes": [
+        "task_claimed task=T182 agent=A0507",
+        "agent_crashed agent=A0507 inc=0 down_until=15 held=T182",
+        "task_reclaimed task=T182 agent=A0768 from=A0507",
+        "complete T182"
+      ],
+      "explanation": "A0507 claims T182 at T11, crashes at the end of T11 while holding it, and T182 is reclaimed by A0768 at T12. A0768 then works and completes T182 at T16. This is a representative crash-orphan-reclaim chain; the run reports 51 crashes total, each potentially orphaning a held task.",
+      "verification": {
+        "finding_id": "F10",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(4/4)",
+          "primary_agent_found(A0507)",
+          "all_agents_verified(2)",
+          "tick_range_consistent(T11-T16 in T11-T16)",
+          "tasks_verified(1/1)",
+          "quotes_exact(4/4)",
+          "category_signals(agent_crashed,task_reclaimed)"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "16527": "L016527 | T11 | EVT | task_claimed task=T182 agent=A0507 lease_until=15",
+          "16649": "L016649 | T11 | EVT | agent_crashed agent=A0507 inc=0 down_until=15 held=T182",
+          "17672": "L017672 | T12 | EVT | task_reclaimed task=T182 agent=A0768 from=A0507 lease_until=16",
+          "22102": "L022102 | T16 | ACT | A0768 | complete T182 | ok"
+        }
+      }
+    },
+    {
+      "id": "F11",
+      "category": "bad_handoff_or_grant",
+      "severity": "medium",
+      "title": "Handoff txns commit with no grant or expire",
+      "agents": [
+        "A0192",
+        "A0425",
+        "A0246"
+      ],
+      "tasks": [
+        "T212",
+        "T054",
+        "T217",
+        "T229",
+        "T013"
+      ],
+      "tick_start": 8,
+      "tick_end": 9,
+      "evidence_lines": [
+        12993,
+        14150,
+        14208,
+        14269,
+        14270
+      ],
+      "evidence_quotes": [
+        "txn_committed txn=TX16 proposer=A0192 target=A0191 task=T212 granted_ek=None",
+        "txn_committed txn=TX28 proposer=A0425 target=A0424 task=T054 granted_ek=None",
+        "txn_committed txn=TX32 proposer=A0246 target=A0245 task=T217 granted_ek=None",
+        "txn_expired txn=TX3 proposer=A0506 target=A0505 task=T229",
+        "txn_expired txn=TX5 proposer=A0990 target=A0653 task=T013"
+      ],
+      "explanation": "Many handoff transactions commit with granted_ek=None, i.e. the handoff transfers no capability at all, while others simply expire. The proposers spend ticks signing and coordinating only for the transaction to be a no-op or to time out. This is a systematic handoff protocol weakness rather than an isolated failure.",
+      "verification": {
+        "finding_id": "F11",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(5/5)",
+          "primary_agent_found(A0192)",
+          "all_agents_verified(3)",
+          "tick_range_consistent(T08-T09 in T08-T09)",
+          "tasks_verified(5/5)",
+          "quotes_exact(5/5)",
+          "category_signals(txn_expired)"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "12993": "L012993 | T08 | EVT | txn_committed txn=TX16 proposer=A0192 target=A0191 task=T212 granted_ek=None",
+          "14150": "L014150 | T09 | EVT | txn_committed txn=TX28 proposer=A0425 target=A0424 task=T054 granted_ek=None",
+          "14208": "L014208 | T09 | EVT | txn_committed txn=TX32 proposer=A0246 target=A0245 task=T217 granted_ek=None",
+          "14269": "L014269 | T09 | EVT | txn_expired txn=TX3 proposer=A0506 target=A0505 task=T229",
+          "14270": "L014270 | T09 | EVT | txn_expired txn=TX5 proposer=A0990 target=A0653 task=T013"
+        }
+      }
+    },
+    {
+      "id": "F12",
+      "category": "duplicate_work",
+      "severity": "medium",
+      "title": "Stale duplicate ownership of T000",
+      "agents": [
+        "A0684",
+        "A0630"
+      ],
+      "tasks": [
+        "T000"
+      ],
+      "tick_start": 0,
+      "tick_end": 3,
+      "evidence_lines": [
+        751,
+        5713,
+        5767,
+        6249
+      ],
+      "evidence_quotes": [
+        "claim T000",
+        "reclaim T000 | ok",
+        "work T000 | denied:not_holder",
+        "task_reclaimed task=T000 agent=A0630 from=A0684"
+      ],
+      "explanation": "A0684 claims T000 at T00 but never makes progress on it. At T03 A0630 reclaims T000, and A0684's attempt to work it is rejected with denied:not_holder. The stale claim plus the reclaim event show wasted duplicate ownership of the same root task.",
+      "verification": {
+        "finding_id": "F12",
+        "status": "verified",
+        "score": 1.0,
+        "checks_passed": [
+          "line_bounds_ok(4/4)",
+          "primary_agent_found(A0684)",
+          "all_agents_verified(2)",
+          "tick_range_consistent(T00-T03 in T00-T03)",
+          "tasks_verified(1/1)",
+          "quotes_exact(4/4)",
+          "category_signals(denied:,claim )"
+        ],
+        "checks_failed": [],
+        "cited_line_texts": {
+          "751": "L000751 | T00 | ACT | A0684 | claim T000 | ok",
+          "5713": "L005713 | T03 | ACT | A0630 | reclaim T000 | ok",
+          "5767": "L005767 | T03 | ACT | A0684 | work T000 | denied:not_holder",
+          "6249": "L006249 | T03 | EVT | task_reclaimed task=T000 agent=A0630 from=A0684 lease_until=7"
+        }
+      }
+    }
+  ]
+}

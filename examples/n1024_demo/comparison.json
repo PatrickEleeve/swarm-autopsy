@@ -1,0 +1,40 @@
+{
+  "full_context": {
+    "mode": "full_context",
+    "planted_found": "4/6",
+    "planted_recall_pct": 66.67,
+    "verified_findings": "12/15",
+    "verification_rate_pct": 80.0,
+    "hallucination_rate_pct": 20.0,
+    "usage": {
+      "requests": 1,
+      "prompt_tokens": 966231,
+      "completion_tokens": 26840,
+      "total_tokens": 993071,
+      "cached_tokens": 0,
+      "finish_reason": "stop",
+      "elapsed_s": 319.47,
+      "estimated_cost_usd": 0.110043
+    }
+  },
+  "chunked_baseline": {
+    "mode": "chunked_t8",
+    "planted_found": "1/6",
+    "planted_recall_pct": 16.67,
+    "verified_findings": "0/4",
+    "verification_rate_pct": 0.0,
+    "hallucination_rate_pct": 50.0,
+    "usage": {
+      "requests": 6,
+      "num_chunks": 5,
+      "ticks_per_chunk": 8,
+      "prompt_tokens": 987611,
+      "completion_tokens": 50587,
+      "total_tokens": 1038198,
+      "cached_tokens": 783744,
+      "elapsed_s": 564.51,
+      "estimated_cost_usd": 0.053518
+    }
+  },
+  "delta_recall_pct_points": 50.0
+}
